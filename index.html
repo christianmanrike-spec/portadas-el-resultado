@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portadas El Resultado</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  /* Si tienes la licencia de Museo Sans Rounded, pon el archivo en assets/fuentes/
+     con este nombre y la web la usa automáticamente. Si no está, usa Nunito Black. */
+  @font-face {
+    font-family: "Museo Sans Rounded";
+    src: url("assets/fuentes/MuseoSansRounded-900.woff2") format("woff2"),
+         url("assets/fuentes/MuseoSansRounded-900.otf") format("opentype");
+    font-weight: 900;
+  }
+  @font-face {
+    font-family: "Nunito";
+    src: url("assets/fuentes/Nunito-900.woff2") format("woff2");
+    font-weight: 900;
+  }
+  :root{
+    --bg:#16120a; --surface:#221c10; --line:#3a301b; --fg:#fbf5e6; --muted:#c3b48f;
+    --accent:#ffc20e; --accent-ink:#2a1c00; --ok:#5fd18b; --warn:#ff9b50;
+    --f-ui:system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-ui);font-size:15px;line-height:1.5}
+  .wrap{max-width:1200px;margin:0 auto;padding:28px max(16px, env(safe-area-inset-right)) 60px max(16px, env(safe-area-inset-left));display:flex;flex-direction:column;gap:22px}
+  header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:flex-end}
+  h1{margin:0;font-size:clamp(1.6rem,4vw,2.3rem);font-weight:700;letter-spacing:-.01em}
+  h1 b{color:var(--accent)}
+  .sub{margin:4px 0 0;color:var(--muted)}
+  .controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+  button,.date{font:600 .9rem var(--f-ui);border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:10px 14px;cursor:pointer}
+  .date{cursor:auto;color-scheme:dark}
+  button:hover{border-color:var(--accent)}
+  button:focus-visible,.date:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .primary:hover{filter:brightness(1.07)}
+  .status{display:flex;flex-wrap:wrap;gap:10px;align-items:center;color:var(--muted);font-size:.9rem}
+  .pill{border-radius:999px;padding:3px 10px;font-weight:600;font-size:.78rem;background:var(--surface);border:1px solid var(--line)}
+  .pill.fest{color:var(--warn);border-color:var(--warn)}
+  .pill.hoy{color:var(--ok);border-color:var(--ok)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .card canvas{width:100%;height:auto;display:block;aspect-ratio:16/9;background:#000}
+  .meta{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px}
+  .meta h2{margin:0;font-size:1rem}
+  .meta span{color:var(--muted);font-size:.82rem}
+  .empty{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
+  .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--accent-ink);font-weight:600;padding:10px 16px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:calc(100% - 32px)}
+  footer{color:var(--muted);font-size:.8rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Portadas <b>El Resultado</b></h1>
+      <p class="sub">Portadas de YouTube listas para descargar: 1280 × 720, JPG, menos de 2 MB.</p>
+    </div>
+    <div class="controls">
+      <button id="prev" aria-label="Día anterior">←</button>
+      <input type="date" id="fecha" class="date" aria-label="Fecha de las portadas">
+      <button id="next" aria-label="Día siguiente">→</button>
+      <button id="hoy">Hoy</button>
+      <button id="todas" class="primary">Descargar todas (.zip)</button>
+    </div>
+  </header>
+  <div class="status" id="status"></div>
+  <main class="grid" id="grid"></main>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <footer>La fecha se toma de la hora de Colombia. Los festivos se calculan solos (Ley Emiliani y Semana Santa).</footer>
+</div>
+
+<script src="assets/js/jszip.min.js"></script>
+<script src="portadas.js"></script>
+<script>
+const MESES=["ENERO","FEBRERO","MARZO","ABRIL","MAYO","JUNIO","JULIO","AGOSTO","SEPTIEMBRE","OCTUBRE","NOVIEMBRE","DICIEMBRE"];
+const DIAS=["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+const FONT='"Museo Sans Rounded", "Nunito", "Arial Rounded MT Bold", sans-serif';
+
+// ---------- Fechas en hora de Colombia ----------
+function hoyBogota(){
+  const p=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Bogota",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+  return p; // AAAA-MM-DD
+}
+const parse=s=>{const [y,m,d]=s.split("-").map(Number);return new Date(Date.UTC(y,m-1,d))};
+const iso=d=>d.toISOString().slice(0,10);
+const addDays=(d,n)=>new Date(d.getTime()+n*864e5);
+
+// ---------- Festivos de Colombia ----------
+function pascua(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1;return new Date(Date.UTC(y,mes-1,dia))}
+const aLunes=d=>{const w=d.getUTCDay();return w===1?d:addDays(d,(8-w)%7)};
+const cache={};
+function festivos(y){
+  if(cache[y])return cache[y];
+  const F=(m,d)=>new Date(Date.UTC(y,m-1,d)), P=pascua(y), s=new Set();
+  [F(1,1),F(5,1),F(7,20),F(8,7),F(12,8),F(12,25),addDays(P,-3),addDays(P,-2)].forEach(d=>s.add(iso(d)));
+  [F(1,6),F(3,19),F(6,29),F(8,15),F(10,12),F(11,1),F(11,11),addDays(P,43),addDays(P,64),addDays(P,71)].forEach(d=>s.add(iso(aLunes(d))));
+  return cache[y]=s;
+}
+const esFestivo=d=>festivos(d.getUTCFullYear()).has(iso(d));
+
+// ---------- Dibujo ----------
+const imgs={};
+function cargar(src){return imgs[src]||(imgs[src]=new Promise((ok,err)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>err(new Error("No se encontró "+src));i.src=src}))}
+function textoFecha(d){
+  const t=`${String(d.getUTCDate()).padStart(2,"0")} DE ${MESES[d.getUTCMonth()]}`;
+  return FECHA_CONFIG.incluirAnio?`${t} ${d.getUTCFullYear()}`:t;
+}
+async function dibujar(canvas,p,d){
+  const c=FECHA_CONFIG, ctx=canvas.getContext("2d");
+  canvas.width=1280;canvas.height=720;
+  const img=await cargar(p.base);
+  ctx.drawImage(img,0,0,1280,720);
+  const L=window.LOGO_CONFIG; if(L&&L.archivo){const logo=await cargar(L.archivo);ctx.drawImage(logo,L.x,L.y,L.tamano,L.tamano)}
+  const txt=textoFecha(d);
+  let size=c.tamanoMax;
+  ctx.font=`900 ${size}px ${FONT}`;
+  const w=ctx.measureText(txt).width; if(w>c.anchoMax){size=Math.floor(size*c.anchoMax/w);ctx.font=`900 ${size}px ${FONT}`}
+  try{ctx.letterSpacing=(c.espaciado||0)+"px"}catch(e){}
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.lineJoin="round";ctx.miterLimit=2;
+  ctx.lineWidth=c.grosorBorde;ctx.strokeStyle=c.borde;ctx.strokeText(txt,640,p.fechaY||c.centroY);
+  ctx.fillStyle=c.relleno;ctx.fillText(txt,640,p.fechaY||c.centroY);
+}
+function aJPG(canvas){
+  return new Promise(async ok=>{
+    for(const q of [0.92,0.85,0.75,0.65]){
+      const b=await new Promise(r=>canvas.toBlob(r,"image/jpeg",q));
+      if(b.size<2*1024*1024||q===0.65)return ok(b);
+    }
+  });
+}
+// Descarga: dentro de Claude usa el permiso de descargas; en GitHub Pages descarga normal
+let _dl;
+const descargasClaude=()=>_dl||(_dl=(window.claude&&window.claude.use)?window.claude.use("downloads").catch(()=>null):Promise.resolve(null));
+function aviso(t){const el=$("toast");el.textContent=t;el.hidden=false;clearTimeout(el._t);el._t=setTimeout(()=>el.hidden=true,4000)}
+async function bajar(blob,nombre){
+  const dl=await descargasClaude();
+  if(dl){
+    try{await dl.save({filename:nombre,data:blob});aviso("Descargada: "+nombre+" ("+Math.round(blob.size/1024)+" KB)")}
+    catch(e){if(e&&e.code==="declined")return;aviso("No se pudo descargar: "+((e&&e.message)||"intenta de nuevo"))}
+    return;
+  }
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nombre;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);
+  aviso("Descargada: "+nombre+" ("+Math.round(blob.size/1024)+" KB)");
+}
+
+// ---------- Pantalla ----------
+const $=id=>document.getElementById(id);
+let actual=parse(hoyBogota()), vista=[];
+function sale(p,d){
+  const f=esFestivo(d), w=d.getUTCDay(), regla=p.festivo||"no";
+  if(regla==="martes"){const ay=addDays(d,-1);if(esFestivo(ay)&&p.dias.includes(ay.getUTCDay()))return true}
+  if(!f) return p.dias.includes(w);
+  if(regla==="juega") return p.dias.includes(w);
+  if(regla==="domingo") return true;
+  return false;
+}
+function horaDe(p,d){
+  if(typeof p.hora==="string") return p.hora;
+  const h=p.hora||{}, w=d.getUTCDay();
+  if(esFestivo(d)&&h.festivo) return h.festivo;
+  return h[w]||h.def||"";
+}
+const minutos=t=>{const m=/(\d+):(\d+)\s*(AM|PM)/i.exec(t||"");if(!m)return 9999;let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return h*60+ +m[2]};
+function delDia(d){return PORTADAS.filter(p=>sale(p,d)).sort((a,b)=>minutos(horaDe(a,d))-minutos(horaDe(b,d)))}
+async function render(){
+  $("fecha").value=iso(actual);
+  const f=esFestivo(actual), esHoy=iso(actual)===hoyBogota();
+  $("status").innerHTML=`<strong>${DIAS[actual.getUTCDay()]} ${textoFecha(actual).toLowerCase()}</strong>`+
+    (esHoy?'<span class="pill hoy">Hoy</span>':"")+(f?'<span class="pill fest">Festivo</span>':"");
+  const lista=delDia(actual), grid=$("grid"); grid.innerHTML=""; vista=[];
+  if(!lista.length){grid.innerHTML='<div class="empty">No hay portadas configuradas para este día.</div>';return}
+  for(const p of lista){
+    const card=document.createElement("article");card.className="card";
+    card.innerHTML=`<canvas></canvas><div class="meta"><div><h2>${p.nombre}</h2><span>${horaDe(p,actual)}</span></div><button class="primary">Descargar</button></div>`;
+    grid.appendChild(card);
+    const cv=card.querySelector("canvas"), nombre=`${p.id}_${iso(actual)}.jpg`;
+    vista.push({cv,nombre});
+    card.querySelector("button").onclick=async()=>bajar(await aJPG(cv),nombre);
+    dibujar(cv,p,actual).catch(e=>{card.querySelector(".meta span").textContent=e.message});
+  }
+}
+$("prev").onclick=()=>{actual=addDays(actual,-1);render()};
+$("next").onclick=()=>{actual=addDays(actual,1);render()};
+$("hoy").onclick=()=>{actual=parse(hoyBogota());render()};
+$("fecha").onchange=e=>{if(e.target.value){actual=parse(e.target.value);render()}};
+$("todas").onclick=async()=>{
+  const btn=$("todas"),t=btn.textContent;btn.textContent="Preparando…";btn.disabled=true;
+  try{const zip=new JSZip();for(const v of vista)zip.file(v.nombre,await aJPG(v.cv));
+    bajar(await zip.generateAsync({type:"blob"}),`portadas_${iso(actual)}.zip`);}
+  finally{btn.textContent=t;btn.disabled=false}
+};
+// Redibuja cuando cargue la tipografía, y si la página queda abierta al cambiar el día
+Promise.allSettled([document.fonts.load(`900 100px "Museo Sans Rounded"`),document.fonts.load(`900 100px "Nunito"`)]).then(render);
+render();
+setInterval(()=>{const h=hoyBogota();if(window._ultimoHoy&&window._ultimoHoy!==h&&iso(actual)===window._ultimoHoy){actual=parse(h);render()}window._ultimoHoy=h},60000);
+</script>
+</body>
+</html>
