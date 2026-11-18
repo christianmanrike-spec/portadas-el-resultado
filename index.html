@@ -50,6 +50,13 @@
   .meta span{color:var(--muted);font-size:.82rem}
   .empty{padding:40px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:14px}
   .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--accent);color:var(--accent-ink);font-weight:600;padding:10px 16px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:calc(100% - 32px)}
+  .ajustes{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+  .ajustes label{display:flex;flex-direction:column;gap:4px;font-size:.78rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+  .ajustes select{font:500 .9rem var(--f-ui);text-transform:none;letter-spacing:0;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:9px 12px;max-width:100%}
+  .nota{border-left:3px solid var(--warn);background:var(--surface);padding:10px 14px;border-radius:8px;font-size:.9rem}
+  .meta .acciones{display:flex;gap:6px}
+  .quitar{background:transparent;color:var(--muted);padding:10px 12px}
+  .tag{display:inline-block;margin-left:6px;font-size:.7rem;font-weight:700;color:var(--warn);border:1px solid var(--warn);border-radius:6px;padding:0 6px;vertical-align:2px}
   footer{color:var(--muted);font-size:.8rem}
 </style>
 </head>
@@ -69,9 +76,24 @@
     </div>
   </header>
   <div class="status" id="status"></div>
+  <div class="ajustes">
+    <label>Tipo de día
+      <select id="modo">
+        <option value="auto">Automático (según calendario)</option>
+        <option value="normal">Día normal</option>
+        <option value="festivo">Hoy es festivo</option>
+        <option value="postfestivo">Ayer fue festivo (sumar loterías de ayer)</option>
+      </select>
+    </label>
+    <label>Agregar portada
+      <select id="agregar"><option value="">Elegir…</option></select>
+    </label>
+    <button id="restablecer" hidden>Restablecer el día</button>
+  </div>
+  <div class="nota" id="nota" hidden></div>
   <main class="grid" id="grid"></main>
   <div id="toast" class="toast" role="status" hidden></div>
-  <footer>La fecha se toma de la hora de Colombia. Los festivos se calculan solos (Ley Emiliani y Semana Santa).</footer>
+  <footer>La fecha se toma de la hora de Colombia. Los festivos se calculan solos (Ley Emiliani y Semana Santa). Los ajustes de "Tipo de día", "Agregar portada" y ✕ solo aplican a la fecha elegida y se borran al recargar la página.</footer>
 </div>
 
 <script src="assets/js/jszip.min.js"></script>
@@ -151,39 +173,80 @@ async function bajar(blob,nombre){
 // ---------- Pantalla ----------
 const $=id=>document.getElementById(id);
 let actual=parse(hoyBogota()), vista=[];
-function sale(p,d){
-  const f=esFestivo(d), w=d.getUTCDay(), regla=p.festivo||"no";
-  if(regla==="martes"){const ay=addDays(d,-1);if(esFestivo(ay)&&p.dias.includes(ay.getUTCDay()))return true}
-  if(!f) return p.dias.includes(w);
-  if(regla==="juega") return p.dias.includes(w);
-  if(regla==="domingo") return true;
-  return false;
+// Ajustes manuales por fecha (se olvidan al recargar la página)
+const ajustes={}; // iso -> {modo, extra:Set, quitar:Set}
+const aj=d=>ajustes[iso(d)]||(ajustes[iso(d)]={modo:"auto",extra:new Set(),quitar:new Set()});
+const esLoteria=p=>p.id.startsWith("loteria-");
+function estado(d){
+  const a=aj(d), ayer=addDays(d,-1);
+  const hoyF = a.modo==="auto" ? esFestivo(d) : a.modo==="festivo";
+  const ayerF = a.modo==="auto" ? esFestivo(ayer) : a.modo==="postfestivo";
+  return {a,hoyF,ayerF,ayer,w:d.getUTCDay(),ayerW:ayer.getUTCDay()};
 }
-function horaDe(p,d){
+// Devuelve "" si no sale, "normal" si sale por calendario, "movida" si pasa del día festivo anterior
+function sale(p,e){
+  const regla=p.festivo||"no";
+  if(e.ayerF && p.dias.includes(e.ayerW) && !p.dias.includes(e.w)){
+    if(regla==="martes") return "movida";
+    if(e.a.modo==="postfestivo" && esLoteria(p)) return "movida";
+  }
+  if(!e.hoyF) return p.dias.includes(e.w)?"normal":"";
+  if(regla==="juega") return p.dias.includes(e.w)?"normal":"";
+  if(regla==="domingo") return "normal";
+  return "";
+}
+function horaDe(p,d,hoyF){
   if(typeof p.hora==="string") return p.hora;
   const h=p.hora||{}, w=d.getUTCDay();
-  if(esFestivo(d)&&h.festivo) return h.festivo;
+  if((hoyF??esFestivo(d))&&h.festivo) return h.festivo;
   return h[w]||h.def||"";
 }
 const minutos=t=>{const m=/(\d+):(\d+)\s*(AM|PM)/i.exec(t||"");if(!m)return 9999;let h=+m[1]%12;if(/pm/i.test(m[3]))h+=12;return h*60+ +m[2]};
-function delDia(d){return PORTADAS.filter(p=>sale(p,d)).sort((a,b)=>minutos(horaDe(a,d))-minutos(horaDe(b,d)))}
+function delDia(d){
+  const e=estado(d), out=[];
+  for(const p of PORTADAS){
+    let motivo=sale(p,e);
+    if(!motivo && e.a.extra.has(p.id)) motivo="agregada";
+    if(motivo && !e.a.quitar.has(p.id)) out.push({p,motivo});
+  }
+  out.sort((x,y)=>minutos(horaDe(x.p,d,e.hoyF))-minutos(horaDe(y.p,d,e.hoyF)));
+  return {e,out};
+}
+const FECHA_LARGA=d=>`${DIAS[d.getUTCDay()].toLowerCase()} ${d.getUTCDate()}`;
 async function render(){
   $("fecha").value=iso(actual);
-  const f=esFestivo(actual), esHoy=iso(actual)===hoyBogota();
+  const esHoy=iso(actual)===hoyBogota();
+  const {e,out}=delDia(actual);
+  $("modo").value=e.a.modo;
   $("status").innerHTML=`<strong>${DIAS[actual.getUTCDay()]} ${textoFecha(actual).toLowerCase()}</strong>`+
-    (esHoy?'<span class="pill hoy">Hoy</span>':"")+(f?'<span class="pill fest">Festivo</span>':"");
-  const lista=delDia(actual), grid=$("grid"); grid.innerHTML=""; vista=[];
-  if(!lista.length){grid.innerHTML='<div class="empty">No hay portadas configuradas para este día.</div>';return}
-  for(const p of lista){
+    (esHoy?'<span class="pill hoy">Hoy</span>':"")+(e.hoyF?'<span class="pill fest">Festivo</span>':"")+
+    (e.ayerF?`<span class="pill fest">Ayer fue festivo</span>`:"");
+  const movidas=out.filter(x=>x.motivo==="movida").map(x=>x.p.nombre);
+  const nota=$("nota");
+  if(movidas.length){nota.hidden=false;nota.textContent=`Ayer (${FECHA_LARGA(e.ayer)}) fue festivo: se agregaron ${movidas.join(", ")}.`}
+  else if(e.ayerF){nota.hidden=false;nota.textContent=`Ayer (${FECHA_LARGA(e.ayer)}) fue festivo. Si alguna lotería pasó a hoy y no aparece, elige "Ayer fue festivo" o agrégala desde "Agregar portada".`}
+  else nota.hidden=true;
+  // lista para agregar: las que no están en pantalla
+  const enPantalla=new Set(out.map(x=>x.p.id));
+  $("agregar").innerHTML='<option value="">Elegir…</option>'+PORTADAS.filter(p=>!enPantalla.has(p.id)).map(p=>`<option value="${p.id}">${p.nombre}</option>`).join("");
+  $("restablecer").hidden=!(e.a.modo!=="auto"||e.a.extra.size||e.a.quitar.size);
+  const grid=$("grid"); grid.innerHTML=""; vista=[];
+  if(!out.length){grid.innerHTML='<div class="empty">No hay portadas para este día. Puedes sumar una desde "Agregar portada".</div>';return}
+  for(const {p,motivo} of out){
     const card=document.createElement("article");card.className="card";
-    card.innerHTML=`<canvas></canvas><div class="meta"><div><h2>${p.nombre}</h2><span>${horaDe(p,actual)}</span></div><button class="primary">Descargar</button></div>`;
+    const tag=motivo==="movida"?'<span class="tag">Pasó de ayer</span>':motivo==="agregada"?'<span class="tag">Agregada</span>':"";
+    card.innerHTML=`<canvas></canvas><div class="meta"><div><h2>${p.nombre}${tag}</h2><span>${horaDe(p,actual,e.hoyF)}</span></div><div class="acciones"><button class="quitar" title="Quitar de este día" aria-label="Quitar ${p.nombre} de este día">✕</button><button class="primary">Descargar</button></div></div>`;
     grid.appendChild(card);
     const cv=card.querySelector("canvas"), nombre=`${p.id}_${iso(actual)}.jpg`;
     vista.push({cv,nombre});
-    card.querySelector("button").onclick=async()=>bajar(await aJPG(cv),nombre);
-    dibujar(cv,p,actual).catch(e=>{card.querySelector(".meta span").textContent=e.message});
+    card.querySelector(".primary").onclick=async()=>bajar(await aJPG(cv),nombre);
+    card.querySelector(".quitar").onclick=()=>{e.a.extra.delete(p.id);e.a.quitar.add(p.id);render()};
+    dibujar(cv,p,actual).catch(err=>{card.querySelector(".meta span").textContent=err.message});
   }
 }
+$("modo").onchange=ev=>{aj(actual).modo=ev.target.value;render()};
+$("agregar").onchange=ev=>{const id=ev.target.value;if(!id)return;const a=aj(actual);a.quitar.delete(id);a.extra.add(id);render()};
+$("restablecer").onclick=()=>{delete ajustes[iso(actual)];render()};
 $("prev").onclick=()=>{actual=addDays(actual,-1);render()};
 $("next").onclick=()=>{actual=addDays(actual,1);render()};
 $("hoy").onclick=()=>{actual=parse(hoyBogota());render()};

@@ -22,6 +22,7 @@ window.PORTADAS = [
   // ---- Chances ----
   { id: "dorado-manana",   nombre: "Dorado Mañana",   base: "assets/bases/dorado-manana.jpg",   dias: [1,2,3,4,5,6],   festivo: "no",      hora: "10:55 AM" },
   { id: "chontico-dia",    nombre: "Chontico Día",    base: "assets/bases/chontico-dia.jpg",    dias: [0,1,2,3,4,5,6], festivo: "juega",   hora: "1:00 PM" },
+  { id: "cafeterito-dia",  nombre: "Cafeterito Día",  base: "assets/bases/cafeterito-dia.jpg",  dias: [1,2,3,4,5,6],   festivo: "no",      hora: { def: "12:00 PM", 2: "11:58 AM" } },
   { id: "dorado-tarde",    nombre: "Dorado Tarde",    base: "assets/bases/dorado-tarde.jpg",    dias: [1,2,3,4,5,6],   festivo: "no",      hora: { def: "3:25 PM", 6: "3:30 PM" } },
   { id: "astro-sol",       nombre: "Astro Sol",       base: "assets/bases/astro-sol.jpg",       dias: [1,2,3,4,5,6],   festivo: "no",      hora: "4:00 PM" },
   { id: "chontico-noche",  nombre: "Chontico Noche",  base: "assets/bases/chontico-noche.jpg",  dias: [0,1,2,3,4,5,6], festivo: "juega",   hora: { def: "7:00 PM", 6: "10:00 PM", 0: "8:00 PM", festivo: "8:00 PM" } },
@@ -36,11 +37,14 @@ window.PORTADAS = [
   // ---- Loterías ----
   { id: "loteria-cundinamarca", nombre: "Lotería de Cundinamarca", base: "assets/bases/loteria-cundinamarca.jpg", dias: [1], festivo: "martes", hora: "10:30 PM" },
   { id: "loteria-tolima",       nombre: "Lotería del Tolima",      base: "assets/bases/loteria-tolima.jpg",       dias: [1], festivo: "martes", hora: "10:30 PM" },
+  { id: "loteria-cruz-roja",    nombre: "Lotería de la Cruz Roja", base: "assets/bases/loteria-cruz-roja.jpg",    dias: [2], festivo: "juega",  hora: "10:30 PM" },
+  { id: "loteria-huila",        nombre: "Lotería del Huila",       base: "assets/bases/loteria-huila.jpg",        dias: [2], festivo: "juega",  hora: "10:49 PM", fechaY: 72 },
   { id: "loteria-meta",         nombre: "Lotería del Meta",        base: "assets/bases/loteria-meta.jpg",         dias: [3], festivo: "juega",  hora: "10:34 PM" },
   { id: "loteria-valle",        nombre: "Lotería del Valle",       base: "assets/bases/loteria-valle.jpg",        dias: [3], festivo: "juega",  hora: "10:35 PM" },
   { id: "loteria-manizales",    nombre: "Lotería de Manizales",    base: "assets/bases/loteria-manizales.jpg",    dias: [3], festivo: "juega",  hora: "11:08 PM" },
   { id: "loteria-bogota",       nombre: "Lotería de Bogotá",       base: "assets/bases/loteria-bogota.jpg",       dias: [4], festivo: "juega",  hora: "10:30 PM" },
   { id: "loteria-quindio",      nombre: "Lotería del Quindío",     base: "assets/bases/loteria-quindio.jpg",      dias: [4], festivo: "juega",  hora: "10:35 PM" },
+  { id: "loteria-medellin",     nombre: "Lotería de Medellín",     base: "assets/bases/loteria-medellin.jpg",     dias: [5], festivo: "juega",  hora: "11:00 PM" },
   { id: "loteria-santander",    nombre: "Lotería de Santander",    base: "assets/bases/loteria-santander.jpg",    dias: [5], festivo: "juega",  hora: "11:02 PM" },
   { id: "loteria-risaralda",    nombre: "Lotería de Risaralda",    base: "assets/bases/loteria-risaralda.jpg",    dias: [5], festivo: "juega",  hora: "11:15 PM" },
   { id: "loteria-boyaca",       nombre: "Lotería de Boyacá",       base: "assets/bases/loteria-boyaca.jpg",       dias: [6], festivo: "juega",  hora: "10:40 PM" },

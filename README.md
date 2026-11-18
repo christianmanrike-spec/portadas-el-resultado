@@ -22,11 +22,22 @@ Si la exportas en PNG, cambia la extensión en `portadas.js`.
 
 ## Festivos
 
-Cada portada tiene una regla en `portadas.js`:
-- `"juega"`: sale aunque sea festivo (loterías, Baloto, MiLoto, chances que juegan todos los días).
+La web reconoce sola los festivos de Colombia. Cada portada tiene una regla en `portadas.js`:
+- `"juega"`: sale aunque sea festivo (loterías, Baloto, MiLoto, chances diarios).
 - `"no"`: no sale los festivos (Dorado Mañana, Dorado Tarde, Astro Sol).
 - `"domingo"`: sale los festivos con horario de domingo (Dorado Noche).
-- `"martes"`: si el lunes es festivo, pasa al martes (Cundinamarca y Tolima).
+- `"martes"`: si su día fue festivo, pasa al día siguiente (Cundinamarca y Tolima).
+
+### Ajustes manuales en la página
+- **Tipo de día**: Automático, Día normal, Hoy es festivo, o Ayer fue festivo (suma las loterías de ayer).
+- **Agregar portada**: suma cualquier portada que no esté en pantalla.
+- **✕** en una portada: la quita de ese día.
+
+Estos ajustes solo aplican a la fecha elegida y se borran al recargar la página.
+
+## Logo oficial
+
+El logo ER ya viene en las imágenes de `assets/bases/`.
 
 ## Tipografía
 
