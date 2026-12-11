@@ -24,8 +24,8 @@ Si la exportas en PNG, cambia la extensión en `portadas.js`.
 
 La web reconoce sola los festivos de Colombia. Cada portada tiene una regla en `portadas.js`:
 - `"juega"`: sale aunque sea festivo (loterías, Baloto, MiLoto, chances diarios).
-- `"no"`: no sale los festivos (Dorado Mañana, Dorado Tarde, Astro Sol).
-- `"domingo"`: sale los festivos con horario de domingo (Dorado Noche).
+- `"no"`: no sale los festivos (Dorado Mañana, Dorado Tarde, Astro Sol, Fantástica Día, Dorado Noche de lunes a viernes).
+- `"domingo"`: sale los festivos con horario de domingo (Dorado Noche de sábado y domingo).
 - `"martes"`: si su día fue festivo, pasa al día siguiente (Cundinamarca y Tolima).
 
 ### Ajustes manuales en la página
