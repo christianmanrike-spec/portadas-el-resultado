@@ -36,7 +36,7 @@ window.PORTADAS = [
   { id: "antioquenita-1",     nombre: "Antioqueñita 1",     base: "assets/bases/antioquenita-1.jpg",     dias: [0,1,2,3,4,5,6], festivo: "juega", hora: "10:00 AM" },
   { id: "fantastica-dia",     nombre: "Fantástica Día",     base: "assets/bases/fantastica-dia.jpg",     dias: [1,2,3,4,5,6],   festivo: "no",    hora: "1:00 PM" },
   { id: "paisita-1-dia",      nombre: "Paisita 1 Día",      base: "assets/bases/paisita-1-dia.jpg",      dias: [0,1,2,3,4,5,6], festivo: "juega", hora: "1:00 PM" },
-  { id: "saman-de-la-suerte", nombre: "Samán de la Suerte", base: "assets/bases/saman-de-la-suerte.jpg", dias: [0,1,2,3,4,5,6], festivo: "juega", hora: { def: "1:00 PM", 0: "6:00 PM" } },
+  { id: "saman-de-la-suerte", nombre: "Samán de la Suerte", base: "assets/bases/saman-de-la-suerte.jpg", dias: [0,1,2,3,4,5,6], festivo: "juega", hora: { def: "12:55 PM", 0: "5:58 PM", festivo: "5:58 PM" } },
   { id: "pijao-de-oro",       nombre: "Pijao de Oro",       base: "assets/bases/pijao-de-oro.jpg",       dias: [0,1,2,3,4,5,6], festivo: "juega", hora: { def: "2:00 PM", 6: "9:00 PM", 0: "8:00 PM" } },
   { id: "sinuano-dia",        nombre: "Sinuano Día",        base: "assets/bases/sinuano-dia.jpg",        dias: [0,1,2,3,4,5,6], festivo: "juega", hora: "2:30 PM" },
   { id: "caribena-dia",       nombre: "Caribeña Día",       base: "assets/bases/caribena-dia.jpg",       dias: [0,1,2,3,4,5,6], festivo: "juega", hora: "2:30 PM" },
