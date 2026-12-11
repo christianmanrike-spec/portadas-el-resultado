@@ -29,6 +29,20 @@ window.PORTADAS = [
   { id: "cafeterito-noche",nombre: "Cafeterito Noche",base: "assets/bases/cafeterito-noche.jpg",dias: [0,1,2,3,4,5,6], festivo: "juega",   hora: { def: "7:55 PM", 6: "8:00 PM", 0: "9:10 PM", festivo: "9:10 PM" } },
   { id: "dorado-noche",    nombre: "Dorado Noche",    base: "assets/bases/dorado-noche.jpg",    dias: [0,6],           festivo: "domingo", hora: { def: "7:26 PM", 6: "10:15 PM" } },
   { id: "astro-luna",      nombre: "Astro Luna",      base: "assets/bases/astro-luna.jpg",      dias: [0,1,2,3,4,5,6], festivo: "juega",   hora: { def: "10:50 PM", 0: "8:30 PM", festivo: "8:30 PM" } },
+  // Dorado Noche de lunes a viernes (sábado, domingo y festivos usan la línea "dorado-noche")
+  { id: "dorado-noche-semana", nombre: "Dorado Noche", base: "assets/bases/dorado-noche-semana.jpg", dias: [1,2,3,4,5], festivo: "no", hora: "10:05 PM" },
+
+  // ---- Chances de plantilla ----
+  { id: "antioquenita-1",     nombre: "Antioqueñita 1",     base: "assets/bases/antioquenita-1.jpg",     dias: [0,1,2,3,4,5,6], festivo: "juega", hora: "10:00 AM" },
+  { id: "fantastica-dia",     nombre: "Fantástica Día",     base: "assets/bases/fantastica-dia.jpg",     dias: [1,2,3,4,5,6],   festivo: "no",    hora: "1:00 PM" },
+  { id: "paisita-1-dia",      nombre: "Paisita 1 Día",      base: "assets/bases/paisita-1-dia.jpg",      dias: [0,1,2,3,4,5,6], festivo: "juega", hora: "1:00 PM" },
+  { id: "saman-de-la-suerte", nombre: "Samán de la Suerte", base: "assets/bases/saman-de-la-suerte.jpg", dias: [0,1,2,3,4,5,6], festivo: "juega", hora: { def: "12:55 PM", 0: "5:58 PM", festivo: "5:58 PM" } },
+  { id: "pijao-de-oro",       nombre: "Pijao de Oro",       base: "assets/bases/pijao-de-oro.jpg",       dias: [0,1,2,3,4,5,6], festivo: "juega", hora: { def: "2:00 PM", 6: "9:00 PM", 0: "8:00 PM" } },
+  { id: "sinuano-dia",        nombre: "Sinuano Día",        base: "assets/bases/sinuano-dia.jpg",        dias: [0,1,2,3,4,5,6], festivo: "juega", hora: "2:30 PM" },
+  { id: "caribena-dia",       nombre: "Caribeña Día",       base: "assets/bases/caribena-dia.jpg",       dias: [0,1,2,3,4,5,6], festivo: "juega", hora: "2:30 PM" },
+  { id: "culona-dia",         nombre: "Culona Día",         base: "assets/bases/culona-dia.jpg",         dias: [0,1,2,3,4,5,6], festivo: "juega", hora: "2:30 PM" },
+  { id: "motilon-tarde",      nombre: "Motilón Tarde",      base: "assets/bases/motilon-tarde.jpg",      dias: [0,1,2,3,4,5,6], festivo: "juega", hora: "3:00 PM" },
+  { id: "antioquenita-2",     nombre: "Antioqueñita 2",     base: "assets/bases/antioquenita-2.jpg",     dias: [0,1,2,3,4,5,6], festivo: "juega", hora: "4:00 PM" },
 
   // ---- Juegos de Baloto ----
   { id: "miloto",          nombre: "MiLoto",          base: "assets/bases/miloto.jpg",          dias: [1,2,4,5],       festivo: "juega",   hora: "10:00 PM" },
